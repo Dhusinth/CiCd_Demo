@@ -3,7 +3,7 @@ pipeline {
     environment {
         DOCKERHUB_CREDENTIALS = 'DockerHub_Cred'
         SSH_CREDENTIALS       = 'ubuntu'
-        IMAGE_NAME            = 'dhusinth123/NodeApp'
+        IMAGE_NAME            = 'dhusinth123/nodeapp'
     }
     stages {
         stage('Checkout Code') {
