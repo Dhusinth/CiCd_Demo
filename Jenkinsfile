@@ -1,7 +1,7 @@
 pipeline {
     agent any
     environment {
-        DOCKERHUB_CREDENTIALS = 'dockerhub'
+        DOCKERHUB_CREDENTIALS = 'DockerHub_Cred'
         SSH_CREDENTIALS       = 'ubuntu'
         DOCKER_USER_NAME      = 'dhusinth123'
         IMAGE_NAME            = 'NodeApp'
