@@ -1,10 +1,10 @@
 - name: Deploy node-demo
-  hosts: app_server
+  hosts: webserver
   become: true
   vars:
     app_dir: /opt/node-demo
-    image: "{{ lookup('env', 'IMAGE') }}"
-    version: "{{ lookup('env', 'Commit-Sha') }}"
+    image: "{{ lookup('env', 'IMAGE_NAME') }}"
+    version: "{{ lookup('env', 'BUILD_NUMBER') }}"
 
   tasks:
     - name: Install Docker 
@@ -18,17 +18,17 @@
         state: started
         enabled: true
 
-    - name: Pull latest frontend image
+    - name: Pull latest image
       docker_image:
         name: "{{ image }}:{{ version }}"
         source: pull
 
-    - name: Remove old frontend container
+    - name: Remove old  container
       docker_container:
         name: Node-Application
         state: absent
 
-    - name: Run frontend container
+    - name: Run container
       docker_container:
         name: Node-Application
         image: "{{ image }}:{{ version }}"

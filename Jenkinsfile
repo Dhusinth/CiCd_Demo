@@ -3,8 +3,7 @@ pipeline {
     environment {
         DOCKERHUB_CREDENTIALS = 'DockerHub_Cred'
         SSH_CREDENTIALS       = 'ubuntu'
-        DOCKER_USER_NAME      = 'dhusinth123'
-        IMAGE_NAME            = 'NodeApp'
+        IMAGE_NAME            = 'dhusinth123/NodeApp'
     }
     stages {
         stage('Checkout Code') {
@@ -16,10 +15,21 @@ pipeline {
         stage('Build & Push Image') {
             steps {
                 script {
-                    docker.withRegistry('', DOCKERHUB_CREDENTIALS) {
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: 'DockerHub_Cred',
+                            usernameVariable: 'DOCKER_USER',
+                            passwordVariable: 'DOCKER_PASSWORD'
+                        )
+                    ]) 
+                    {
                         sh '''
-                            docker build -t ${DOCKER_USER_NAME}/${IMAGE_NAME}:${BUILD_NUMBER} .
-                            docker push ${DOCKER_USER_NAME}/${IMAGE_NAME}:${BUILD_NUMBER}
+                            docker buildx build \
+                            --platform linux/amd64,linux/arm64 \
+                            --pull \
+                            --push \
+                            -t ${IMAGE_NAME}:${BUILD_NUMBER} \
+                            .
                         '''
                     }
                 }
@@ -30,10 +40,10 @@ pipeline {
             steps {
                     sshagent(credentials: [SSH_CREDENTIALS]) {
                         sh '''
-                            ansible-playbook \
+                          ansible-playbook \
                             -i ansible/hosts.ini \
-                            ansible/deploy.yml
-                        '''
+                            ansible/deploy.yml 
+                      '''
                     }
                 }
             }
