@@ -24,6 +24,10 @@ pipeline {
                     ]) 
                     {
                         sh '''
+                            echo "$DOCKER_PASSWORD" | docker login \
+                            -u "$DOCKER_USER" \
+                            --password-stdin
+
                             docker buildx build \
                             --platform linux/amd64,linux/arm64 \
                             --pull \
