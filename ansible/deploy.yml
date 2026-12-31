@@ -1,0 +1,39 @@
+- name: Deploy node-demo
+  hosts: app_server
+  become: true
+  vars:
+    app_dir: /opt/node-demo
+    image: "{{ lookup('env', 'IMAGE') }}"
+    version: "{{ lookup('env', 'Commit-Sha') }}"
+
+  tasks:
+    - name: Install Docker 
+      ansible.builtin.apt:
+        name: docker.io
+        update_cache: true
+
+    - name: Start Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Pull latest frontend image
+      docker_image:
+        name: "{{ image }}:{{ version }}"
+        source: pull
+
+    - name: Remove old frontend container
+      docker_container:
+        name: Node-Application
+        state: absent
+
+    - name: Run frontend container
+      docker_container:
+        name: Node-Application
+        image: "{{ image }}:{{ version }}"
+        state: started
+        restart_policy: always
+        published_ports:
+          - "80:3000"
+

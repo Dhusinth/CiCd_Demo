@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>node-demo dashboard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; display: grid; place-items: center; padding: 24px; font-family: system-ui, sans-serif; color: #e8ecf8; background: radial-gradient(circle at top, #27346b, #0b1020 65%); }
+  main { width: min(720px, 100%); }
+  .badge { display: inline-flex; gap: 8px; align-items: center; padding: 6px 14px; border-radius: 99px; background: #ffffff14; font-size: 14px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #3ddc97; box-shadow: 0 0 12px #3ddc97; }
+  .down .dot { background: #ff5c70; box-shadow: 0 0 12px #ff5c70; }
+  h1 { margin: 16px 0 6px; font-size: clamp(30px, 6vw, 48px); }
+  p { color: #aab3d1; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 26px 0; }
+  .card, .flow span { background: #ffffff0f; border: 1px solid #ffffff1f; border-radius: 14px; }
+  .card { padding: 18px; }
+  .card small { display: block; color: #8f9ac0; margin-bottom: 8px; }
+  .card b { font-size: 22px; overflow-wrap: anywhere; }
+  .flow { display: flex; flex-wrap: wrap; gap: 10px; }
+  .flow span { padding: 10px 16px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="badge" id="badge"><i class="dot"></i><span id="status">Checking…</span></div>
+  <h1>🚀 node-demo</h1>
+  <p>Built with Docker, delivered by Jenkins and Ansible.</p>
+  <section class="grid">
+    <div class="card"><small>Version (commit)</small><b id="version">–</b></div>
+    <div class="card"><small>Container</small><b id="host">–</b></div>
+    <div class="card"><small>Uptime</small><b id="uptime">–</b></div>
+  </section>
+  <p style="margin-bottom:10px">Delivery pipeline</p>
+  <div class="flow"><span>1 · Test</span><span>2 · Build image</span><span>3 · Push to registry</span><span>4 · Ansible deploy</span></div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  async function refresh() {
+    try {
+      const res = await fetch('/api/info');
+      if (!res.ok) throw new Error(res.status);
+      const info = await res.json();
+      $('version').textContent = info.version;
+      $('host').textContent = info.host;
+      const s = info.uptime;
+      $('uptime').textContent = `${Math.floor(s / 3600)}h ${Math.floor(s / 60) % 60}m ${s % 60}s`;
+      $('status').textContent = 'Service healthy';
+      $('badge').classList.remove('down');
+    } catch {
+      $('status').textContent = 'Service unreachable';
+      $('badge').classList.add('down');
+    }
+  }
+  refresh();
+  setInterval(refresh, 3000);
+</script>
+</body>
+</html>
