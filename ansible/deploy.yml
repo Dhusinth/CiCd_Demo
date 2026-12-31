@@ -2,7 +2,6 @@
   hosts: webserver
   become: true
   vars:
-    app_dir: /opt/node-demo
     image: "{{ lookup('env', 'IMAGE_NAME') }}"
     version: "{{ lookup('env', 'BUILD_NUMBER') }}"
 
